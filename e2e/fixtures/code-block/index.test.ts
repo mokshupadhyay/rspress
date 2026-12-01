@@ -91,49 +91,17 @@ test.describe('Shiki code blocks', async () => {
       'src/index.ts',
     ]);
 
-    // Single-variant icons share deduplicated static SVG URLs (no inline base64).
-    const jsIcon = titles.nth(0).locator('.rp-codeblock__title-icon img');
-    const tsIcon1 = titles.nth(1).locator('.rp-codeblock__title-icon img');
-    const tsIcon2 = titles.nth(2).locator('.rp-codeblock__title-icon img');
-    const unknownIcon = titles.nth(4).locator('.rp-codeblock__title-icon img');
-
-    const [jsSrc, tsSrc1, tsSrc2, unknownSrc] = await Promise.all([
-      jsIcon.getAttribute('src'),
-      tsIcon1.getAttribute('src'),
-      tsIcon2.getAttribute('src'),
-      unknownIcon.getAttribute('src'),
-    ]);
-    expect(jsSrc).toMatch(/\/static\/svg\/javascript\.[a-f0-9]+\.svg$/);
-    expect(tsSrc1).toMatch(/\/static\/svg\/typescript\.[a-f0-9]+\.svg$/);
-    expect(tsSrc1).toBe(tsSrc2);
-    expect(unknownSrc).toMatch(/\/static\/svg\/file\.[a-f0-9]+\.svg$/);
-    expect(new Set([jsSrc, tsSrc1, unknownSrc]).size).toBe(3);
-
-    const loadedStates = await titles
-      .locator('.rp-codeblock__title-icon img')
-      .evaluateAll(imgs =>
-        imgs.map(img => {
-          const el = img as HTMLImageElement;
-          return el.complete && el.naturalWidth > 0;
-        }),
-      );
-    expect(loadedStates.every(Boolean)).toBe(true);
-
-    // Dual-variant icons switch cleanly between light and dark themes.
-    const tomlLight = titles.nth(3).locator('.rp-codeblock__title-icon--light');
-    const tomlDark = titles.nth(3).locator('.rp-codeblock__title-icon--dark');
-    await expect(tomlLight).toBeVisible();
-    await expect(tomlDark).toBeHidden();
-    expect(await tomlLight.locator('img').getAttribute('src')).toMatch(
-      /\/static\/svg\/toml_light\.[a-f0-9]+\.svg$/,
+    // First 5 code blocks have filename -> render SVG icons (including UI fallback IconCodeFile for .unknown).
+    const iconSvgs = titles.locator('.rp-codeblock__title-icon svg');
+    await expect(iconSvgs).toHaveCount(5);
+    const svgHtmlList = await iconSvgs.evaluateAll(elements =>
+      elements.map(el => el.outerHTML),
     );
-    expect(await tomlDark.locator('img').getAttribute('src')).toMatch(
-      /\/static\/svg\/toml\.[a-f0-9]+\.svg$/,
-    );
-
-    await page.evaluate(() => document.documentElement.classList.add('dark'));
-    await expect(tomlLight).toBeHidden();
-    await expect(tomlDark).toBeVisible();
+    // Repeated TypeScript filenames render identical icons; distinct filetypes differ.
+    expect(svgHtmlList[1]).toBe(svgHtmlList[2]);
+    expect(new Set(svgHtmlList).size).toBe(4);
+    // TOML icon uses currentColor so it adapts to both light and dark modes.
+    expect(svgHtmlList[3]).toContain('currentColor');
 
     // Plain title without filename renders no icon.
     await expect(
@@ -143,17 +111,32 @@ test.describe('Shiki code blocks', async () => {
       /--line-numbers/,
     );
 
-    // Verify build output tree-shaking and zero inline base64 icon duplication.
+    // Verify tree-shaking: unused built-in code icons are not bundled into web JS output.
     const buildDir = path.join(import.meta.dirname, 'doc_build');
-    const emittedSvgs = readdirSync(
-      path.join(buildDir, 'static', 'svg'),
-    ).sort();
-    expect(emittedSvgs).toHaveLength(5);
-    expect(emittedSvgs.some(f => f.startsWith('javascript.'))).toBe(true);
-    expect(emittedSvgs.some(f => f.startsWith('typescript.'))).toBe(true);
-    expect(emittedSvgs.some(f => f.startsWith('toml_light.'))).toBe(true);
-    expect(emittedSvgs.some(f => f.startsWith('toml.'))).toBe(true);
-    expect(emittedSvgs.some(f => f.startsWith('file.'))).toBe(true);
+    const jsFiles: string[] = [];
+    const walkJs = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walkJs(full);
+        } else if (entry.name.endsWith('.js')) {
+          jsFiles.push(full);
+        }
+      }
+    };
+    walkJs(path.join(buildDir, 'static', 'js'));
+    const allJs = jsFiles.map(f => readFileSync(f, 'utf-8')).join('\n');
+
+    // Distinctive colors/paths from unused icons (vue, svelte, docker, graphql) must be tree-shaken out.
+    const unusedIconSnippets = [
+      '#41b883', // vue.svg
+      '#ff5722', // svelte.svg
+      '#7c4dff', // astro.svg
+      '#ec407a', // sass.svg / graphql.svg
+    ];
+    for (const snippet of unusedIconSnippets) {
+      expect(allJs).not.toContain(snippet);
+    }
 
     const filenameHtml = readFileSync(
       path.join(buildDir, 'filename.html'),

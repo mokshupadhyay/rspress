@@ -49,6 +49,7 @@ const useLatest = <T,>(value: T) => {
 export function CodeBlockRuntime({
   lang,
   title,
+  filename,
   titleIcon,
   code,
   shikiOptions,
@@ -68,6 +69,7 @@ export function CodeBlockRuntime({
     () => (
       <ShikiPre
         title={title}
+        filename={filename}
         titleIcon={titleIcon}
         lang={lang}
         wrapCode={wrapCode}
@@ -83,6 +85,7 @@ export function CodeBlockRuntime({
     ),
     [
       title,
+      filename,
       titleIcon,
       lang,
       wrapCode,
@@ -121,6 +124,7 @@ export function CodeBlockRuntime({
           pre: props => (
             <ShikiPre
               title={title}
+              filename={filename}
               titleIcon={titleIcon}
               lang={lang}
               containerElementClassName={containerElementClassName}
@@ -144,6 +148,7 @@ export function CodeBlockRuntime({
     code,
     codeButtonGroupProps,
     containerElementClassName,
+    filename,
     lang,
     lineNumbers,
     fold,

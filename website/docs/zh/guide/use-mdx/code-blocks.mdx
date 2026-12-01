@@ -48,7 +48,7 @@ const HelloCodeBlockTitle = props => {
 
 ## 文件名 \{#filename}
 
-使用 `filename` 可以在代码块上方显示文件名或路径。Rspress 原样显示路径，并在编译时根据最后一级文件名匹配对应图标（支持亮色/暗色双变体图标）。例如，`src/index.ts` 显示 TypeScript 图标，无法识别的文件名会回退到通用文件图标。图标按静态 SVG 资源按需导入，站点构建产物只包含代码块实际用到的图标并自动去重。
+使用 `filename` 可以在代码块上方显示文件名或路径。Rspress 原样显示路径，并在编译时按需从 `@rspress/core/theme` 导入匹配的内置文件图标，未使用的图标会被 Tree-shaking 裁剪；未命中内置图标的文件名会在 UI 层自动使用 `IconCodeFile` 兜底。
 
 ````mdx
 ```ts filename="src/index.ts"
@@ -60,7 +60,24 @@ export const greeting = 'Hello';
 export const greeting = 'Hello';
 ```
 
-`filename` 优先于 `title`，只用于展示，不会读取文件。要从磁盘引入代码，请使用 `file`，也可以把它和 `filename` 一起使用。如需自定义或关闭内置文件名图标，可在 `markdown.shiki.transformers` 中传入 `name: SHIKI_TRANSFORMER_ADD_FILENAME` 的自定义 transformer。
+`filename` 优先于 `title`，只用于展示，不会读取文件。要从磁盘引入代码，请使用 `file`，也可以把它和 `filename` 一起使用。
+
+你可以通过[自定义主题重导出](/ui/icons/)替换任意内置文件图标（包括兜底的 `IconCodeFile`），或通过 `codeBlockIcons` 为新的后缀/文件名新增图标：
+
+```tsx filename="theme/index.tsx"
+import IconMyTs from './assets/ts.svg';
+import IconZig from './assets/zig.svg';
+
+export * from '@rspress/core/theme-original';
+
+// 替换内置文件图标
+export const IconCodeTypeScript = IconMyTs;
+
+// 新增自定义后缀或文件名图标
+export const codeBlockIcons = {
+  '.zig': IconZig,
+};
+```
 
 ## 文件代码块 \{#file-code-block}
 

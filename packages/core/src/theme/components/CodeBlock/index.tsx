@@ -1,7 +1,9 @@
 import {
   CodeButtonGroup,
   type CodeButtonGroupProps,
+  codeBlockIcons,
   IconArrowDown,
+  IconCodeFile,
   SvgWrapper,
   type SvgWrapperProps,
   useCodeButtonGroup,
@@ -48,8 +50,58 @@ function renderTitleIconItem(icon: CodeBlockTitleIconItem, className: string) {
   );
 }
 
+function resolveCustomCodeBlockIcon(
+  filename: string,
+  customIcons: Record<string, CodeBlockTitleIcon> | undefined,
+): CodeBlockTitleIcon | undefined {
+  if (!customIcons) {
+    return undefined;
+  }
+  const entries = Object.entries(customIcons);
+  if (entries.length === 0) {
+    return undefined;
+  }
+
+  const normalizedMap = new Map<string, CodeBlockTitleIcon>();
+  for (const [key, value] of entries) {
+    normalizedMap.set(key.toLowerCase(), value);
+  }
+
+  const normalizedPath = filename.trim().toLowerCase();
+  const fullPathMatch = normalizedMap.get(normalizedPath);
+  if (fullPathMatch) {
+    return fullPathMatch;
+  }
+
+  const basename = normalizedPath.split(/[\\/]/).pop() ?? '';
+  const basenameMatch = normalizedMap.get(basename);
+  if (basenameMatch) {
+    return basenameMatch;
+  }
+
+  for (
+    let dot = basename.indexOf('.');
+    dot !== -1;
+    dot = basename.indexOf('.', dot + 1)
+  ) {
+    const extWithDot = basename.slice(dot);
+    const dotMatch = normalizedMap.get(extWithDot);
+    if (dotMatch) {
+      return dotMatch;
+    }
+    const ext = basename.slice(dot + 1);
+    const extMatch = normalizedMap.get(ext);
+    if (extMatch) {
+      return extMatch;
+    }
+  }
+
+  return undefined;
+}
+
 export type CodeBlockProps = {
   title?: string;
+  filename?: string;
   titleIcon?: CodeBlockTitleIcon;
   lang?: string;
   /**
@@ -111,6 +163,7 @@ export type CodeBlockProps = {
 export function CodeBlock({
   containerElementClassName,
   title,
+  filename,
   titleIcon,
   lang = 'txt',
   wrapCode: wrapCodeProp = false,
@@ -123,6 +176,13 @@ export function CodeBlock({
   if (import.meta.env.SSG_MD) {
     return <>{children}</>;
   }
+
+  const displayTitle = filename || title;
+  const resolvedTitleIcon = filename
+    ? (resolveCustomCodeBlockIcon(filename, codeBlockIcons) ??
+      titleIcon ??
+      IconCodeFile)
+    : titleIcon;
 
   const {
     wrapCode: wrapCodeState,
@@ -173,24 +233,24 @@ export function CodeBlock({
       )}
       ref={codeBlockRef}
     >
-      {title && (
+      {displayTitle && (
         <div className="rp-codeblock__title">
-          {titleIcon &&
-            (isThemedTitleIcon(titleIcon) ? (
+          {resolvedTitleIcon &&
+            (isThemedTitleIcon(resolvedTitleIcon) ? (
               <>
                 {renderTitleIconItem(
-                  titleIcon.light,
+                  resolvedTitleIcon.light,
                   'rp-codeblock__title-icon rp-codeblock__title-icon--light',
                 )}
                 {renderTitleIconItem(
-                  titleIcon.dark,
+                  resolvedTitleIcon.dark,
                   'rp-codeblock__title-icon rp-codeblock__title-icon--dark',
                 )}
               </>
             ) : (
-              renderTitleIconItem(titleIcon, 'rp-codeblock__title-icon')
+              renderTitleIconItem(resolvedTitleIcon, 'rp-codeblock__title-icon')
             ))}
-          <span>{title}</span>
+          <span>{displayTitle}</span>
         </div>
       )}
       <div

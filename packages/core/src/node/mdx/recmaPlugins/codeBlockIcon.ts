@@ -1,7 +1,6 @@
 import type { Plugin } from 'unified';
 import {
-  CODE_BLOCK_ICONS_ALIAS,
-  decodeCodeBlockIcon,
+  CODE_BLOCK_ICON_THEME_SOURCE,
   INTERNAL_CODE_BLOCK_ICON_PROP,
 } from '../rehypePlugins/transformers/add-filename';
 
@@ -23,11 +22,7 @@ interface EstreeProperty {
   computed: boolean;
   kind: 'init';
   key: EstreeIdentifier | EstreeLiteral | { type: string };
-  value:
-    | EstreeIdentifier
-    | EstreeLiteral
-    | EstreeObjectExpression
-    | { type: string };
+  value: EstreeIdentifier | EstreeLiteral | { type: string };
 }
 
 interface EstreeObjectExpression {
@@ -35,15 +30,16 @@ interface EstreeObjectExpression {
   properties: Array<EstreeProperty | { type: string }>;
 }
 
+interface EstreeImportSpecifier {
+  type: 'ImportSpecifier';
+  imported: EstreeIdentifier;
+  local: EstreeIdentifier;
+}
+
 interface EstreeImportDeclaration {
   type: 'ImportDeclaration';
   attributes: [];
-  specifiers: [
-    {
-      type: 'ImportDefaultSpecifier';
-      local: EstreeIdentifier;
-    },
-  ];
+  specifiers: EstreeImportSpecifier[];
   source: EstreeLiteral;
 }
 
@@ -73,31 +69,6 @@ function getPropertyKeyName(prop: EstreeProperty): string | undefined {
     return prop.key.value;
   }
   return undefined;
-}
-
-function createIconImport(
-  localName: string,
-  iconFile: string,
-): EstreeImportDeclaration {
-  const source = `${CODE_BLOCK_ICONS_ALIAS}/${iconFile}?url`;
-  return {
-    type: 'ImportDeclaration',
-    attributes: [],
-    specifiers: [
-      {
-        type: 'ImportDefaultSpecifier',
-        local: {
-          type: 'Identifier',
-          name: localName,
-        },
-      },
-    ],
-    source: {
-      type: 'Literal',
-      value: source,
-      raw: JSON.stringify(source),
-    },
-  };
 }
 
 function createIdentifierProp(key: string, localName: string): EstreeProperty {
@@ -146,11 +117,11 @@ export const recmaCodeBlockIcon: Plugin<[], EstreeProgram> = () => {
   return tree => {
     const iconImports = new Map<string, string>();
 
-    const getOrAddIconIdentifier = (iconFile: string): string => {
-      let localName = iconImports.get(iconFile);
+    const getOrAddIconIdentifier = (iconExport: string): string => {
+      let localName = iconImports.get(iconExport);
       if (!localName) {
         localName = `_rpCodeIcon${iconImports.size}`;
-        iconImports.set(iconFile, localName);
+        iconImports.set(iconExport, localName);
       }
       return localName;
     };
@@ -174,54 +145,48 @@ export const recmaCodeBlockIcon: Plugin<[], EstreeProgram> = () => {
         hasExplicitTitleIcon ||
         markerProp.value.type !== 'Literal' ||
         !('value' in markerProp.value) ||
-        typeof markerProp.value.value !== 'string'
+        typeof markerProp.value.value !== 'string' ||
+        !markerProp.value.value
       ) {
         obj.properties.splice(markerIndex, 1);
         return;
       }
 
-      const decoded = decodeCodeBlockIcon(markerProp.value.value);
-      if (!decoded) {
-        obj.properties.splice(markerIndex, 1);
-        return;
-      }
-
-      if (decoded.light) {
-        const lightIdent = getOrAddIconIdentifier(decoded.light);
-        const darkIdent = getOrAddIconIdentifier(decoded.dark);
-        obj.properties[markerIndex] = {
-          type: 'Property',
-          method: false,
-          shorthand: false,
-          computed: false,
-          kind: 'init',
-          key: {
-            type: 'Identifier',
-            name: 'titleIcon',
-          },
-          value: {
-            type: 'ObjectExpression',
-            properties: [
-              createIdentifierProp('light', lightIdent),
-              createIdentifierProp('dark', darkIdent),
-            ],
-          },
-        };
-      } else {
-        const iconIdent = getOrAddIconIdentifier(decoded.dark);
-        obj.properties[markerIndex] = createIdentifierProp(
-          'titleIcon',
-          iconIdent,
-        );
-      }
+      const iconIdent = getOrAddIconIdentifier(markerProp.value.value);
+      obj.properties[markerIndex] = createIdentifierProp(
+        'titleIcon',
+        iconIdent,
+      );
     });
 
     if (iconImports.size > 0) {
-      const importNodes: EstreeImportDeclaration[] = [];
-      for (const [iconFile, localName] of iconImports) {
-        importNodes.push(createIconImport(localName, iconFile));
+      const specifiers: EstreeImportSpecifier[] = [];
+      for (const [iconExport, localName] of iconImports) {
+        specifiers.push({
+          type: 'ImportSpecifier',
+          imported: {
+            type: 'Identifier',
+            name: iconExport,
+          },
+          local: {
+            type: 'Identifier',
+            name: localName,
+          },
+        });
       }
-      tree.body.unshift(...importNodes);
+
+      const importNode: EstreeImportDeclaration = {
+        type: 'ImportDeclaration',
+        attributes: [],
+        specifiers,
+        source: {
+          type: 'Literal',
+          value: CODE_BLOCK_ICON_THEME_SOURCE,
+          raw: JSON.stringify(CODE_BLOCK_ICON_THEME_SOURCE),
+        },
+      };
+
+      tree.body.unshift(importNode);
     }
   };
 };

@@ -5,6 +5,7 @@ export type ShikiPreProps = CodeBlockProps &
 
 export function ShikiPre({
   title,
+  filename,
   titleIcon,
   lang,
   wrapCode,
@@ -18,6 +19,7 @@ export function ShikiPre({
   return (
     <CodeBlock
       title={title}
+      filename={filename}
       titleIcon={titleIcon}
       lang={lang}
       wrapCode={wrapCode}
@@ -28,7 +30,7 @@ export function ShikiPre({
       codeButtonGroupProps={codeButtonGroupProps}
     >
       {/* data-lang is a meta for SSG-MD */}
-      <pre {...otherProps} data-lang={lang} data-title={title} />
+      <pre {...otherProps} data-lang={lang} data-title={filename || title} />
     </CodeBlock>
   );
 }
