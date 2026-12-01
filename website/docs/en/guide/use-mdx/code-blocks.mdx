@@ -141,7 +141,7 @@ console.log('Highlighted');
 
 It renders as:
 
-```ts title="highlight.ts"
+```ts filename="highlight.ts"
 console.log('Highlighted'); // [!code highlight]
 console.log('Not highlighted');
 // [!code highlight:2]
@@ -219,7 +219,7 @@ function hello() {
 
 You can also enable line numbers globally by setting the [`showLineNumbers`](/api/config/config-build#markdownshowlinenumbers) option in the config file:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default {
   // ...
   markdown: {
@@ -258,7 +258,7 @@ const longLine = 'This is a very long line of code that will wrap when the wrapC
 
 You can also enable code wrapping globally by setting the [`defaultWrapCode`](/api/config/config-build#markdowndefaultwrapcode) option in the config file:
 
-```ts title="rspress.config.ts"
+```ts filename="rspress.config.ts"
 export default {
   // ...
   markdown: {
@@ -296,7 +296,7 @@ Use the `fold` attribute to enable expand/collapse functionality. You can also c
 
 It renders as:
 
-```jsx title="fold-demo.tsx" fold height="350"
+```jsx filename="fold-demo.tsx" fold height="350"
 import { useState } from 'react';
 
 export default () => {
@@ -346,7 +346,7 @@ Use the `height` attribute alone (without `fold`) to set a fixed height with a v
 
 It renders as:
 
-```tsx title="scroll-demo.tsx" height="200"
+```tsx filename="scroll-demo.tsx" height="200"
 const lines = Array.from({ length: 20 }, (_, index) => `Line ${index + 1}`);
 
 export default function ScrollDemo() {
@@ -497,7 +497,7 @@ When you need to render code blocks dynamically at runtime, such as in interacti
 
 Here is an example:
 
-```mdx title="foo.mdx"
+```mdx filename="foo.mdx"
 import { CodeBlockRuntime } from '@rspress/core/theme';
 
 <CodeBlockRuntime
