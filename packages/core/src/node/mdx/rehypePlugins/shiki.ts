@@ -1,5 +1,7 @@
 import {
   getShikiTransformers,
+  SHIKI_TRANSFORMER_ADD_FILENAME,
+  transformerAddFilename,
   transformerAddFold,
   transformerAddLang,
   transformerAddLineNumbers,
@@ -9,10 +11,6 @@ import {
 import type { RehypeShikiOptions } from '@shikijs/rehype';
 import rehypeShiki from '@shikijs/rehype';
 import { createCssVariablesTheme } from 'shiki';
-import {
-  SHIKI_TRANSFORMER_ADD_FILENAME,
-  transformerAddFilename,
-} from './transformers/add-filename';
 
 const cssVariablesTheme = createCssVariablesTheme({
   name: 'css-variables',

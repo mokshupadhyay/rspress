@@ -1,11 +1,8 @@
-import path from 'node:path';
 import { bundledLanguagesInfo, type ShikiTransformer } from 'shiki';
 import { getCodeBlockMetaValue } from '../../codeBlockMeta';
 import codeBlockIconsManifest from './codeBlockIcons.json';
-import { SHIKI_TRANSFORMER_ADD_FILENAME } from './constants';
 
-export { SHIKI_TRANSFORMER_ADD_FILENAME };
-
+export const SHIKI_TRANSFORMER_ADD_FILENAME = 'shiki-transformer:add-filename';
 export const CODE_BLOCK_ICON_THEME_SOURCE = '@rspress/core/theme';
 export const INTERNAL_CODE_BLOCK_ICON_PROP = '__rspressCodeBlockIcon';
 
@@ -59,7 +56,12 @@ export function resolveFilenameIconExport(
   filename: string,
   lang?: string,
 ): string | undefined {
-  const basename = path.win32.basename(filename).toLowerCase();
+  const basename = (
+    filename
+      .replace(/[\\/]+$/, '')
+      .split(/[\\/]/)
+      .pop() ?? ''
+  ).toLowerCase();
 
   const fileNameMatch = getOwnValue(manifest.fileNames, basename);
   if (fileNameMatch) {

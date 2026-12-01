@@ -1,3 +1,7 @@
+export {
+  SHIKI_TRANSFORMER_ADD_FILENAME,
+  transformerAddFilename,
+} from './add-filename';
 export { SHIKI_TRANSFORMER_ADD_FOLD, transformerAddFold } from './add-fold';
 export { SHIKI_TRANSFORMER_ADD_LANG, transformerAddLang } from './add-lang';
 export {
@@ -9,7 +13,6 @@ export {
   SHIKI_TRANSFORMER_ADD_WRAP_CODE,
   transformerAddWrapCode,
 } from './add-wrap-code';
-export { SHIKI_TRANSFORMER_ADD_FILENAME } from './constants';
 export {
   SHIKI_TRANSFORMER_META_HIGHLIGHT,
   transformerCompatibleMetaHighlight,
