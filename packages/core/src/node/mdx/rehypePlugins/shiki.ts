@@ -1,6 +1,5 @@
 import {
   getShikiTransformers,
-  SHIKI_TRANSFORMER_ADD_FILENAME,
   transformerAddFilename,
   transformerAddFold,
   transformerAddLang,
@@ -26,13 +25,10 @@ function createRehypeShikiOptions(
   options?: Partial<RehypeShikiOptions>,
 ): RehypeShikiOptions {
   const { transformers = [], ...restOptions } = options || {};
-  const hasCustomFilenameTransformer = transformers.some(
-    transformer => transformer.name === SHIKI_TRANSFORMER_ADD_FILENAME,
-  );
 
   const newTransformers = [
     transformerAddTitle(),
-    ...(hasCustomFilenameTransformer ? [] : [transformerAddFilename()]),
+    transformerAddFilename(),
     transformerAddLang(),
     transformerAddLineNumbers({ defaultShowLineNumbers: showLineNumbers }),
     transformerAddWrapCode({ defaultWrapCode }),

@@ -4,7 +4,6 @@ import {
   CODE_BLOCK_ICON_THEME_SOURCE,
   INTERNAL_CODE_BLOCK_ICON_PROP,
   resolveFilenameIconExport,
-  SHIKI_TRANSFORMER_ADD_FILENAME,
 } from './add-filename';
 
 function compileSource(
@@ -139,26 +138,5 @@ export const b = 2;
     expect(output).toContain('title: "Fallback"');
     expect(output).not.toContain('filename:');
     expect(output).not.toContain('titleIcon');
-  });
-
-  it('allows overriding or disabling via SHIKI_TRANSFORMER_ADD_FILENAME', async () => {
-    const output = await compileSource(
-      '```ts filename="src/index.ts" title="Keep Title"\nconst a = 1;\n```',
-      {
-        markdown: {
-          shiki: {
-            transformers: [
-              {
-                name: SHIKI_TRANSFORMER_ADD_FILENAME,
-              },
-            ],
-          },
-        },
-      },
-    );
-    expect(output).toContain('title: "Keep Title"');
-    expect(output).not.toContain('filename:');
-    expect(output).not.toContain('titleIcon');
-    expect(output).not.toContain('_rpCodeIcon');
   });
 });
