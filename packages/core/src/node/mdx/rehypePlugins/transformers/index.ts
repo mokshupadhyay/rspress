@@ -9,6 +9,7 @@ export {
   SHIKI_TRANSFORMER_ADD_WRAP_CODE,
   transformerAddWrapCode,
 } from './add-wrap-code';
+export { SHIKI_TRANSFORMER_ADD_FILENAME } from './constants';
 export {
   SHIKI_TRANSFORMER_META_HIGHLIGHT,
   transformerCompatibleMetaHighlight,

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { expect, test } from '@e2e/test';
 import {
   getPort,
@@ -73,30 +75,91 @@ test.describe('Shiki code blocks', async () => {
     await expect(shikiDoms).toHaveCount(1);
   });
 
-  test('shows full paths with filename-specific icons', async ({ page }) => {
-    await page.goto(`http://localhost:${appPort}/filename`);
+  test('shows full paths with filename-specific tree-shakeable icons', async ({
+    page,
+  }) => {
+    await page.goto(`http://localhost:${appPort}/filename`, {
+      waitUntil: 'networkidle',
+    });
     const titles = page.locator('.rp-codeblock__title');
     await expect(titles).toHaveText([
       'formatPrice.js',
       'src/index.ts',
       'src/shared utils/index.ts',
+      'Cargo.toml',
       'config/example.unknown',
       'src/index.ts',
     ]);
-    const icons = titles.locator('[aria-hidden="true"]');
-    await expect(icons).toHaveCount(4);
-    const backgrounds = await icons.evaluateAll(elements =>
-      elements.map(element => getComputedStyle(element).backgroundImage),
+
+    // Single-variant icons share deduplicated static SVG URLs (no inline base64).
+    const jsIcon = titles.nth(0).locator('.rp-codeblock__title-icon img');
+    const tsIcon1 = titles.nth(1).locator('.rp-codeblock__title-icon img');
+    const tsIcon2 = titles.nth(2).locator('.rp-codeblock__title-icon img');
+    const unknownIcon = titles.nth(4).locator('.rp-codeblock__title-icon img');
+
+    const [jsSrc, tsSrc1, tsSrc2, unknownSrc] = await Promise.all([
+      jsIcon.getAttribute('src'),
+      tsIcon1.getAttribute('src'),
+      tsIcon2.getAttribute('src'),
+      unknownIcon.getAttribute('src'),
+    ]);
+    expect(jsSrc).toMatch(/\/static\/svg\/javascript\.[a-f0-9]+\.svg$/);
+    expect(tsSrc1).toMatch(/\/static\/svg\/typescript\.[a-f0-9]+\.svg$/);
+    expect(tsSrc1).toBe(tsSrc2);
+    expect(unknownSrc).toMatch(/\/static\/svg\/file\.[a-f0-9]+\.svg$/);
+    expect(new Set([jsSrc, tsSrc1, unknownSrc]).size).toBe(3);
+
+    const loadedStates = await titles
+      .locator('.rp-codeblock__title-icon img')
+      .evaluateAll(imgs =>
+        imgs.map(img => {
+          const el = img as HTMLImageElement;
+          return el.complete && el.naturalWidth > 0;
+        }),
+      );
+    expect(loadedStates.every(Boolean)).toBe(true);
+
+    // Dual-variant icons switch cleanly between light and dark themes.
+    const tomlLight = titles.nth(3).locator('.rp-codeblock__title-icon--light');
+    const tomlDark = titles.nth(3).locator('.rp-codeblock__title-icon--dark');
+    await expect(tomlLight).toBeVisible();
+    await expect(tomlDark).toBeHidden();
+    expect(await tomlLight.locator('img').getAttribute('src')).toMatch(
+      /\/static\/svg\/toml_light\.[a-f0-9]+\.svg$/,
     );
-    expect(backgrounds[0]).toContain('data:image/svg+xml');
-    expect(backgrounds[1]).toBe(backgrounds[2]);
-    expect(new Set(backgrounds).size).toBe(3);
+    expect(await tomlDark.locator('img').getAttribute('src')).toMatch(
+      /\/static\/svg\/toml\.[a-f0-9]+\.svg$/,
+    );
+
+    await page.evaluate(() => document.documentElement.classList.add('dark'));
+    await expect(tomlLight).toBeHidden();
+    await expect(tomlDark).toBeVisible();
+
+    // Plain title without filename renders no icon.
     await expect(
       titles.last().locator('.rp-codeblock__title-icon'),
     ).toHaveCount(0);
     await expect(page.locator('.rp-codeblock__content').nth(2)).toHaveClass(
       /--line-numbers/,
     );
+
+    // Verify build output tree-shaking and zero inline base64 icon duplication.
+    const buildDir = path.join(import.meta.dirname, 'doc_build');
+    const emittedSvgs = readdirSync(
+      path.join(buildDir, 'static', 'svg'),
+    ).sort();
+    expect(emittedSvgs).toHaveLength(5);
+    expect(emittedSvgs.some(f => f.startsWith('javascript.'))).toBe(true);
+    expect(emittedSvgs.some(f => f.startsWith('typescript.'))).toBe(true);
+    expect(emittedSvgs.some(f => f.startsWith('toml_light.'))).toBe(true);
+    expect(emittedSvgs.some(f => f.startsWith('toml.'))).toBe(true);
+    expect(emittedSvgs.some(f => f.startsWith('file.'))).toBe(true);
+
+    const filenameHtml = readFileSync(
+      path.join(buildDir, 'filename.html'),
+      'utf-8',
+    );
+    expect(filenameHtml).not.toContain('data:image/svg+xml');
   });
 
   test('should support lineNumbers and wrapCode meta attributes', async ({

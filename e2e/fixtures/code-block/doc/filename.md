@@ -16,6 +16,11 @@ export { formatPrice } from './formatPrice.js';
 export const name = 'Rspress';
 ```
 
+```toml filename="Cargo.toml"
+[package]
+name = "rspress-demo"
+```
+
 ```txt filename=config/example.unknown
 example
 ```

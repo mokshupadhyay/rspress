@@ -43,6 +43,7 @@ import {
   hintThemeBreakingChange,
 } from './logger/hint';
 import { isLlmsHintEnabled, isLlmsUIEnabled } from './llms';
+import { CODE_BLOCK_ICONS_ALIAS } from './mdx/rehypePlugins/transformers/add-filename';
 import type { PluginDriver } from './PluginDriver';
 import type { RouteService } from './route/RouteService';
 import { RouteChunkAssetsPlugin } from './route/routeChunkAssets';
@@ -307,6 +308,10 @@ async function createInternalBuildConfig(
         '@rspress/core/shiki-transformers': path.join(
           PACKAGE_ROOT,
           'dist/shiki-transformers.js',
+        ),
+        [CODE_BLOCK_ICONS_ALIAS]: path.join(
+          path.dirname(require.resolve('material-icon-theme/package.json')),
+          'icons',
         ),
       },
     },

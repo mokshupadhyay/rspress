@@ -132,8 +132,10 @@ Println
 privatus
 Publint
 pxtorem
+pyproject
 Qrcode
 rebranded
+recma
 rehype
 renderable
 resizer

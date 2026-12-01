@@ -3,17 +3,54 @@ import {
   type CodeButtonGroupProps,
   IconArrowDown,
   SvgWrapper,
+  type SvgWrapperProps,
   useCodeButtonGroup,
 } from '@rspress/core/theme';
 import clsx from 'clsx';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  isValidElement,
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import './index.scss';
 
 const DEFAULT_FOLD_HEIGHT = 300;
 
+export type CodeBlockTitleIconItem = SvgWrapperProps['icon'] | ReactElement;
+
+export type CodeBlockTitleIcon =
+  | CodeBlockTitleIconItem
+  | {
+      light: CodeBlockTitleIconItem;
+      dark: CodeBlockTitleIconItem;
+    };
+
+function isThemedTitleIcon(
+  icon: CodeBlockTitleIcon,
+): icon is { light: CodeBlockTitleIconItem; dark: CodeBlockTitleIconItem } {
+  return (
+    typeof icon === 'object' &&
+    icon !== null &&
+    !isValidElement(icon) &&
+    'light' in icon &&
+    'dark' in icon
+  );
+}
+
+function renderTitleIconItem(icon: CodeBlockTitleIconItem, className: string) {
+  return (
+    <span className={className} aria-hidden="true">
+      {isValidElement(icon) ? icon : <SvgWrapper icon={icon} />}
+    </span>
+  );
+}
+
 export type CodeBlockProps = {
   title?: string;
-  titleIcon?: string;
+  titleIcon?: CodeBlockTitleIcon;
   lang?: string;
   /**
    * @default false
@@ -138,14 +175,22 @@ export function CodeBlock({
     >
       {title && (
         <div className="rp-codeblock__title">
-          {titleIcon && (
-            <span
-              className="rp-codeblock__title-icon"
-              aria-hidden="true"
-              style={{ backgroundImage: `url(${JSON.stringify(titleIcon)})` }}
-            />
-          )}
-          {title}
+          {titleIcon &&
+            (isThemedTitleIcon(titleIcon) ? (
+              <>
+                {renderTitleIconItem(
+                  titleIcon.light,
+                  'rp-codeblock__title-icon rp-codeblock__title-icon--light',
+                )}
+                {renderTitleIconItem(
+                  titleIcon.dark,
+                  'rp-codeblock__title-icon rp-codeblock__title-icon--dark',
+                )}
+              </>
+            ) : (
+              renderTitleIconItem(titleIcon, 'rp-codeblock__title-icon')
+            ))}
+          <span>{title}</span>
         </div>
       )}
       <div

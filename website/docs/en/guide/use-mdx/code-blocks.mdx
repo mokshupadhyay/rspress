@@ -48,7 +48,7 @@ const HelloCodeBlockTitle = props => {
 
 ## Filename
 
-Use `filename` to show a filename or path above the code block. Rspress displays the path as written and picks an icon from the final filename. For example, `src/index.ts` gets a TypeScript icon. Unrecognized filenames get a generic file icon. Only the icons your code blocks use are included in the site build.
+Use `filename` to show a filename or path above the code block. Rspress displays the path as written and resolves a matching icon from the final filename at compile time (including light/dark variants when available). For example, `src/index.ts` gets a TypeScript icon, and unrecognized filenames fall back to a generic file icon. Icons are imported as static SVG assets so only the icons your code blocks actually use are included and deduplicated in the build.
 
 ````mdx
 ```ts filename="src/index.ts"
@@ -60,7 +60,7 @@ export const greeting = 'Hello';
 export const greeting = 'Hello';
 ```
 
-`filename` takes precedence over `title`. It is a label, not a file reference: to load code from disk, use `file` instead or combine the two attributes.
+`filename` takes precedence over `title`. It is a label, not a file reference: to load code from disk, use `file` instead or combine the two attributes. To customize or disable the built-in filename icon behavior, provide a Shiki transformer with `name: SHIKI_TRANSFORMER_ADD_FILENAME` in `markdown.shiki.transformers`.
 
 ## File code block \{#file-code-block}
 

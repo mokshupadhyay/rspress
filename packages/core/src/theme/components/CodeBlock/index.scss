@@ -15,6 +15,9 @@
 }
 
 .rp-codeblock__title {
+  display: flex;
+  align-items: center;
+  gap: 0.375em;
   font-family: var(--rp-font-family-mono);
   padding: 0.75rem 1rem;
   font-size: var(--rp-code-font-size);
@@ -24,12 +27,44 @@
 }
 
 .rp-codeblock__title-icon {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   width: 1.25em;
   height: 1.25em;
-  margin-inline-end: 0.375em;
-  vertical-align: -0.25em;
-  background: center / contain no-repeat;
+
+  & > img,
+  & > svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  & > span {
+    display: inline-flex;
+    width: 100%;
+    height: 100%;
+
+    & > svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  &--dark {
+    display: none;
+  }
+}
+
+.dark {
+  .rp-codeblock__title-icon--light {
+    display: none;
+  }
+
+  .rp-codeblock__title-icon--dark {
+    display: inline-flex;
+  }
 }
 
 .rp-codeblock__content {

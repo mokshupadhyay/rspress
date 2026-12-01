@@ -48,7 +48,7 @@ const HelloCodeBlockTitle = props => {
 
 ## 文件名 \{#filename}
 
-使用 `filename` 可以在代码块上方显示文件名或路径。Rspress 原样显示路径，并根据最后一级文件名选择图标。例如，`src/index.ts` 显示 TypeScript 图标。无法识别的文件名使用通用文件图标。站点构建产物只包含代码块实际用到的图标。
+使用 `filename` 可以在代码块上方显示文件名或路径。Rspress 原样显示路径，并在编译时根据最后一级文件名匹配对应图标（支持亮色/暗色双变体图标）。例如，`src/index.ts` 显示 TypeScript 图标，无法识别的文件名会回退到通用文件图标。图标按静态 SVG 资源按需导入，站点构建产物只包含代码块实际用到的图标并自动去重。
 
 ````mdx
 ```ts filename="src/index.ts"
@@ -60,7 +60,7 @@ export const greeting = 'Hello';
 export const greeting = 'Hello';
 ```
 
-`filename` 优先于 `title`，只用于展示，不会读取文件。要从磁盘引入代码，请使用 `file`，也可以把它和 `filename` 一起使用。
+`filename` 优先于 `title`，只用于展示，不会读取文件。要从磁盘引入代码，请使用 `file`，也可以把它和 `filename` 一起使用。如需自定义或关闭内置文件名图标，可在 `markdown.shiki.transformers` 中传入 `name: SHIKI_TRANSFORMER_ADD_FILENAME` 的自定义 transformer。
 
 ## 文件代码块 \{#file-code-block}
 
