@@ -87,21 +87,24 @@ test.describe('Shiki code blocks', async () => {
       'src/index.ts',
       'src/shared utils/index.ts',
       'Cargo.toml',
+      'scripts/deploy',
       'config/example.unknown',
       'src/index.ts',
     ]);
 
-    // First 5 code blocks have filename -> render SVG icons (including UI fallback IconCodeFile for .unknown).
+    // First 6 code blocks have filename -> render SVG icons (filename match, bash lang fallback, and UI IconCodeFile fallback).
     const iconSvgs = titles.locator('.rp-codeblock__title-icon svg');
-    await expect(iconSvgs).toHaveCount(5);
+    await expect(iconSvgs).toHaveCount(6);
     const svgHtmlList = await iconSvgs.evaluateAll(elements =>
       elements.map(el => el.outerHTML),
     );
     // Repeated TypeScript filenames render identical icons; distinct filetypes differ.
     expect(svgHtmlList[1]).toBe(svgHtmlList[2]);
-    expect(new Set(svgHtmlList).size).toBe(4);
+    expect(new Set(svgHtmlList).size).toBe(5);
     // TOML icon uses currentColor so it adapts to both light and dark modes.
     expect(svgHtmlList[3]).toContain('currentColor');
+    // Bash script without an extension falls back to shell icon instead of generic file icon.
+    expect(svgHtmlList[4]).not.toBe(svgHtmlList[5]);
 
     // Plain title without filename renders no icon.
     await expect(

@@ -1,6 +1,7 @@
 import path from 'node:path';
-import type { ShikiTransformer } from 'shiki';
+import { bundledLanguagesInfo, type ShikiTransformer } from 'shiki';
 import { getCodeBlockMetaValue } from '../../codeBlockMeta';
+import codeBlockIconsManifest from './codeBlockIcons.json';
 import { SHIKI_TRANSFORMER_ADD_FILENAME } from './constants';
 
 export { SHIKI_TRANSFORMER_ADD_FILENAME };
@@ -8,155 +9,61 @@ export { SHIKI_TRANSFORMER_ADD_FILENAME };
 export const CODE_BLOCK_ICON_THEME_SOURCE = '@rspress/core/theme';
 export const INTERNAL_CODE_BLOCK_ICON_PROP = '__rspressCodeBlockIcon';
 
-const FILENAME_ICON_MAP: Record<string, string> = {
-  'package.json': 'IconCodeNode',
-  'package-lock.json': 'IconCodeNode',
-  '.nvmrc': 'IconCodeNode',
-  '.node-version': 'IconCodeNode',
-  '.npmrc': 'IconNpm',
-  'pnpm-lock.yaml': 'IconPnpm',
-  'pnpm-workspace.yaml': 'IconPnpm',
-  '.pnpmfile.cjs': 'IconPnpm',
-  'yarn.lock': 'IconYarn',
-  '.yarnrc': 'IconYarn',
-  '.yarnrc.yml': 'IconYarn',
-  'bun.lock': 'IconBun',
-  'bun.lockb': 'IconBun',
-  'bunfig.toml': 'IconBun',
-  'deno.json': 'IconDeno',
-  'deno.jsonc': 'IconDeno',
-  'deno.lock': 'IconDeno',
-  'tsconfig.json': 'IconCodeTsConfig',
-  'jsconfig.json': 'IconCodeTsConfig',
-  dockerfile: 'IconCodeDocker',
-  '.dockerignore': 'IconCodeDocker',
-  'docker-compose.yml': 'IconCodeDocker',
-  'docker-compose.yaml': 'IconCodeDocker',
-  'compose.yml': 'IconCodeDocker',
-  'compose.yaml': 'IconCodeDocker',
-  '.gitignore': 'IconCodeGit',
-  '.gitattributes': 'IconCodeGit',
-  '.gitmodules': 'IconCodeGit',
-  '.gitconfig': 'IconCodeGit',
-  '.env': 'IconCodeEnv',
-  'biome.json': 'IconCodeBiome',
-  'biome.jsonc': 'IconCodeBiome',
-  '.eslintrc': 'IconCodeEslint',
-  '.eslintrc.js': 'IconCodeEslint',
-  '.eslintrc.cjs': 'IconCodeEslint',
-  '.eslintrc.mjs': 'IconCodeEslint',
-  '.eslintrc.json': 'IconCodeEslint',
-  '.eslintrc.yml': 'IconCodeEslint',
-  '.eslintrc.yaml': 'IconCodeEslint',
-  '.eslintignore': 'IconCodeEslint',
-  '.prettierrc': 'IconCodePrettier',
-  '.prettierrc.js': 'IconCodePrettier',
-  '.prettierrc.cjs': 'IconCodePrettier',
-  '.prettierrc.mjs': 'IconCodePrettier',
-  '.prettierrc.json': 'IconCodePrettier',
-  '.prettierrc.yml': 'IconCodePrettier',
-  '.prettierrc.yaml': 'IconCodePrettier',
-  '.prettierignore': 'IconCodePrettier',
-  'go.mod': 'IconCodeGo',
-  'go.sum': 'IconCodeGo',
-  'pyproject.toml': 'IconCodePython',
-  'requirements.txt': 'IconCodePython',
-  'cargo.lock': 'IconCodeRust',
-};
+interface CodeBlockIconsManifest {
+  fileNames: Record<string, string>;
+  fileExtensions: Record<string, string>;
+  languageIds: Record<string, string>;
+}
 
-const FILENAME_PATTERN_ICON_LIST: Array<[RegExp, string]> = [
-  [
-    /^(?:rspress|rspack|rsbuild|rslib|rstest|rstack|rsdoctor)\.config\./,
-    'IconCodeRstack',
-  ],
-  [/^(?:tsconfig|jsconfig)\..+\.json$/, 'IconCodeTsConfig'],
-  [/^vite\.config\./, 'IconCodeVite'],
-  [/^webpack\.config\./, 'IconCodeWebpack'],
-  [/^tailwind\.config\./, 'IconCodeTailwind'],
-  [/^svelte\.config\./, 'IconCodeSvelte'],
-  [/^astro\.config\./, 'IconCodeAstro'],
-  [/^eslint\.config\./, 'IconCodeEslint'],
-  [/^prettier\.config\./, 'IconCodePrettier'],
-  [/^\.env\..+$/, 'IconCodeEnv'],
-  [/^dockerfile\./, 'IconCodeDocker'],
-];
+const manifest: CodeBlockIconsManifest = codeBlockIconsManifest;
 
-const EXTENSION_ICON_MAP: Record<string, string> = {
-  'd.ts': 'IconCodeTypeScriptDef',
-  'd.mts': 'IconCodeTypeScriptDef',
-  'd.cts': 'IconCodeTypeScriptDef',
-  ts: 'IconCodeTypeScript',
-  mts: 'IconCodeTypeScript',
-  cts: 'IconCodeTypeScript',
-  js: 'IconCodeJavaScript',
-  mjs: 'IconCodeJavaScript',
-  cjs: 'IconCodeJavaScript',
-  jsx: 'IconCodeReact',
-  tsx: 'IconCodeReactTs',
-  json: 'IconCodeJson',
-  jsonc: 'IconCodeJson',
-  json5: 'IconCodeJson',
-  html: 'IconCodeHtml',
-  htm: 'IconCodeHtml',
-  css: 'IconCodeCss',
-  scss: 'IconCodeSass',
-  sass: 'IconCodeSass',
-  less: 'IconCodeLess',
-  md: 'IconCodeMarkdown',
-  markdown: 'IconCodeMarkdown',
-  mdx: 'IconCodeMdx',
-  vue: 'IconCodeVue',
-  svelte: 'IconCodeSvelte',
-  astro: 'IconCodeAstro',
-  yml: 'IconCodeYaml',
-  yaml: 'IconCodeYaml',
-  toml: 'IconCodeToml',
-  sh: 'IconCodeShell',
-  bash: 'IconCodeShell',
-  zsh: 'IconCodeShell',
-  fish: 'IconCodeShell',
-  ps1: 'IconCodeShell',
-  bat: 'IconCodeShell',
-  cmd: 'IconCodeShell',
-  rs: 'IconCodeRust',
-  go: 'IconCodeGo',
-  py: 'IconCodePython',
-  pyi: 'IconCodePython',
-  java: 'IconCodeJava',
-  c: 'IconCodeC',
-  h: 'IconCodeC',
-  cpp: 'IconCodeCpp',
-  cc: 'IconCodeCpp',
-  cxx: 'IconCodeCpp',
-  hpp: 'IconCodeCpp',
-  hh: 'IconCodeCpp',
-  dockerfile: 'IconCodeDocker',
-  env: 'IconCodeEnv',
-  svg: 'IconCodeSvg',
-  graphql: 'IconCodeGraphql',
-  gql: 'IconCodeGraphql',
-  sql: 'IconCodeSql',
-  xml: 'IconCodeXml',
-};
+// Map Shiki language aliases (e.g. "ts" -> "typescript", "bash" -> "shellscript")
+// to canonical language IDs lazily on first lang fallback lookup.
+let languageAliasToId: Map<string, string> | undefined;
+
+function normalizeShikiLanguageId(lang: string): string {
+  if (!languageAliasToId) {
+    languageAliasToId = new Map<string, string>();
+    for (const info of bundledLanguagesInfo) {
+      const canonicalId = info.id.toLowerCase();
+      languageAliasToId.set(canonicalId, canonicalId);
+      if (info.aliases) {
+        for (const alias of info.aliases) {
+          languageAliasToId.set(alias.toLowerCase(), canonicalId);
+        }
+      }
+    }
+  }
+  const normalized = lang.trim().toLowerCase();
+  return languageAliasToId.get(normalized) ?? normalized;
+}
+
+function getOwnValue(
+  record: Record<string, string>,
+  key: string,
+): string | undefined {
+  return Object.hasOwn(record, key) ? record[key] : undefined;
+}
 
 /**
- * Resolve a built-in `@rspress/core/theme` icon export name for a filename.
- * Returns `undefined` when unrecognized so the UI layer falls back to `IconCodeFile`
+ * Resolve a built-in `@rspress/core/theme` icon export name using VS Code's
+ * File Icon Theme resolution order:
+ * 1. Exact filename (`fileNames`)
+ * 2. Compound / single extension (`fileExtensions`)
+ * 3. Code block language fallback (`languageIds`, normalized via Shiki)
+ *
+ * Returns `undefined` when unmatched so the UI layer falls back to `IconCodeFile`
  * (or a user-provided custom mapping in `codeBlockIcons`).
  */
 export function resolveFilenameIconExport(
   filename: string,
+  lang?: string,
 ): string | undefined {
   const basename = path.win32.basename(filename).toLowerCase();
 
-  if (Object.hasOwn(FILENAME_ICON_MAP, basename)) {
-    return FILENAME_ICON_MAP[basename];
-  }
-
-  for (const [pattern, iconExport] of FILENAME_PATTERN_ICON_LIST) {
-    if (pattern.test(basename)) {
-      return iconExport;
-    }
+  const fileNameMatch = getOwnValue(manifest.fileNames, basename);
+  if (fileNameMatch) {
+    return fileNameMatch;
   }
 
   for (
@@ -165,8 +72,17 @@ export function resolveFilenameIconExport(
     dot = basename.indexOf('.', dot + 1)
   ) {
     const extension = basename.slice(dot + 1);
-    if (Object.hasOwn(EXTENSION_ICON_MAP, extension)) {
-      return EXTENSION_ICON_MAP[extension];
+    const extMatch = getOwnValue(manifest.fileExtensions, extension);
+    if (extMatch) {
+      return extMatch;
+    }
+  }
+
+  if (lang) {
+    const languageId = normalizeShikiLanguageId(lang);
+    const langMatch = getOwnValue(manifest.languageIds, languageId);
+    if (langMatch) {
+      return langMatch;
     }
   }
 
@@ -185,7 +101,10 @@ export function transformerAddFilename(): ShikiTransformer {
         'filename',
       )?.trim();
       if (filename) {
-        const iconExport = resolveFilenameIconExport(filename);
+        const iconExport = resolveFilenameIconExport(
+          filename,
+          this.options.lang,
+        );
         pre.properties = {
           ...pre.properties,
           filename,

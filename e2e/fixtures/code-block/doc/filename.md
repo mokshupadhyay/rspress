@@ -21,6 +21,10 @@ export const name = 'Rspress';
 name = "rspress-demo"
 ```
 
+```bash filename="scripts/deploy"
+echo "deploy"
+```
+
 ```txt filename=config/example.unknown
 example
 ```

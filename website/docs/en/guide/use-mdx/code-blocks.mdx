@@ -48,7 +48,7 @@ const HelloCodeBlockTitle = props => {
 
 ## Filename
 
-Use `filename` to show a filename or path above the code block. Rspress displays the path as written and resolves a matching built-in icon from `@rspress/core/theme` at compile time so unused icons are tree-shaken out of the build. Unrecognized filenames automatically fall back to `IconCodeFile` in the UI layer.
+Use `filename` to show a filename or path above the code block. Rspress displays the path as written and resolves a matching built-in icon from `@rspress/core/theme` at compile time (checking the filename/extension first, then falling back to the code block language) so unused icons are tree-shaken out of the build. Unrecognized filenames automatically fall back to `IconCodeFile` in the UI layer.
 
 ````mdx
 ```ts filename="src/index.ts"

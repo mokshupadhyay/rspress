@@ -21,26 +21,44 @@ function compileSource(
   });
 }
 
-function compileBlock(meta: string) {
-  return compileSource(`~~~js ${meta}\nconst greeting = 'hello';\n~~~`);
+function compileBlock(meta: string, lang = 'js') {
+  return compileSource(`~~~${lang} ${meta}\nconst greeting = 'hello';\n~~~`);
 }
 
 describe('code block filename', () => {
   it.each([
     [
       "filename='src/My Folder/INDEX.TS'",
+      'js',
       'src/My Folder/INDEX.TS',
       'IconCodeTypeScript',
     ],
-    ['filename=src/types.d.ts', 'src/types.d.ts', 'IconCodeTypeScriptDef'],
-    ['filename=`configs/package.json`', 'configs/package.json', 'IconCodeNode'],
-    ['filename=rspress.config.ts', 'rspress.config.ts', 'IconCodeRstack'],
-    ['filename=pnpm-workspace.yaml', 'pnpm-workspace.yaml', 'IconPnpm'],
-    ['filename=Cargo.toml', 'Cargo.toml', 'IconCodeToml'],
+    [
+      'filename=src/types.d.ts',
+      'ts',
+      'src/types.d.ts',
+      'IconCodeTypeScriptDef',
+    ],
+    [
+      'filename=`configs/package.json`',
+      'diff',
+      'configs/package.json',
+      'IconCodeNode',
+    ],
+    [
+      'filename=rspress.config.ts',
+      'diff',
+      'rspress.config.ts',
+      'IconCodeRstack',
+    ],
+    ['filename=pnpm-workspace.yaml', 'yaml', 'pnpm-workspace.yaml', 'IconPnpm'],
+    ['filename=Cargo.toml', 'toml', 'Cargo.toml', 'IconCodeToml'],
+    ['filename=scripts/deploy', 'bash', 'scripts/deploy', 'IconCodeShell'],
+    ['filename=scripts/manage', 'py', 'scripts/manage', 'IconCodePython'],
   ])(
-    'emits a tree-shakeable theme icon import for %s',
-    async (meta, filename, iconExport) => {
-      const output = await compileBlock(meta);
+    'emits a tree-shakeable theme icon import for %s (%s)',
+    async (meta, lang, filename, iconExport) => {
+      const output = await compileBlock(meta, lang);
       expect(output).toContain(`filename: "${filename}"`);
       expect(output).toContain(
         `import {${iconExport} as _rpCodeIcon0} from "${CODE_BLOCK_ICON_THEME_SOURCE}";`,
@@ -71,24 +89,36 @@ export const b = 2;
     expect(titleIcons).toHaveLength(2);
   });
 
-  it('omits compile-time titleIcon for unknown filenames so the UI layer falls back to IconCodeFile', async () => {
-    const output = await compileBlock('filename=config/constructor');
+  it('omits compile-time titleIcon when neither filename nor lang matches so UI falls back to IconCodeFile', async () => {
+    const output = await compileBlock('filename=config/constructor', 'txt');
     expect(output).toContain('filename: "config/constructor"');
     expect(output).not.toContain('titleIcon');
     expect(output).not.toContain('_rpCodeIcon');
     expect(output).not.toContain(INTERNAL_CODE_BLOCK_ICON_PROP);
   });
 
-  it('resolves exact filename and pattern icons accurately', () => {
-    expect(resolveFilenameIconExport('pyproject.toml')).toBe('IconCodePython');
-    expect(resolveFilenameIconExport('Cargo.toml')).toBe('IconCodeToml');
-    expect(resolveFilenameIconExport('tsconfig.app.json')).toBe(
+  it('resolves exact filename, extension, and Shiki lang fallback in order', () => {
+    expect(resolveFilenameIconExport('pyproject.toml', 'toml')).toBe(
+      'IconCodePython',
+    );
+    expect(resolveFilenameIconExport('Cargo.toml', 'toml')).toBe(
+      'IconCodeToml',
+    );
+    expect(resolveFilenameIconExport('tsconfig.app.json', 'json')).toBe(
       'IconCodeTsConfig',
     );
-    expect(resolveFilenameIconExport('docker-compose.yml')).toBe(
+    expect(resolveFilenameIconExport('docker-compose.yml', 'yaml')).toBe(
       'IconCodeDocker',
     );
-    expect(resolveFilenameIconExport('config/example.unknown')).toBeUndefined();
+    expect(resolveFilenameIconExport('scripts/deploy', 'zsh')).toBe(
+      'IconCodeShell',
+    );
+    expect(resolveFilenameIconExport('config/constructor', 'ts')).toBe(
+      'IconCodeTypeScript',
+    );
+    expect(
+      resolveFilenameIconExport('config/example.unknown', 'txt'),
+    ).toBeUndefined();
   });
 
   it.each([

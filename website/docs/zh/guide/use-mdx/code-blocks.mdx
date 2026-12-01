@@ -48,7 +48,7 @@ const HelloCodeBlockTitle = props => {
 
 ## 文件名 \{#filename}
 
-使用 `filename` 可以在代码块上方显示文件名或路径。Rspress 原样显示路径，并在编译时按需从 `@rspress/core/theme` 导入匹配的内置文件图标，未使用的图标会被 Tree-shaking 裁剪；未命中内置图标的文件名会在 UI 层自动使用 `IconCodeFile` 兜底。
+使用 `filename` 可以在代码块上方显示文件名或路径。Rspress 原样显示路径，并在编译时按需从 `@rspress/core/theme` 导入匹配的内置文件图标（优先匹配文件名与后缀，未命中时再按代码块语言兜底），未使用的图标会被 Tree-shaking 裁剪；均未命中时会在 UI 层自动使用 `IconCodeFile` 兜底。
 
 ````mdx
 ```ts filename="src/index.ts"
