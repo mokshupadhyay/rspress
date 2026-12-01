@@ -73,6 +73,32 @@ test.describe('Shiki code blocks', async () => {
     await expect(shikiDoms).toHaveCount(1);
   });
 
+  test('shows full paths with filename-specific icons', async ({ page }) => {
+    await page.goto(`http://localhost:${appPort}/filename`);
+    const titles = page.locator('.rp-codeblock__title');
+    await expect(titles).toHaveText([
+      'formatPrice.js',
+      'src/index.ts',
+      'src/shared utils/index.ts',
+      'config/example.unknown',
+      'src/index.ts',
+    ]);
+    const icons = titles.locator('[aria-hidden="true"]');
+    await expect(icons).toHaveCount(4);
+    const backgrounds = await icons.evaluateAll(elements =>
+      elements.map(element => getComputedStyle(element).backgroundImage),
+    );
+    expect(backgrounds[0]).toContain('data:image/svg+xml');
+    expect(backgrounds[1]).toBe(backgrounds[2]);
+    expect(new Set(backgrounds).size).toBe(3);
+    await expect(
+      titles.last().locator('.rp-codeblock__title-icon'),
+    ).toHaveCount(0);
+    await expect(page.locator('.rp-codeblock__content').nth(2)).toHaveClass(
+      /--line-numbers/,
+    );
+  });
+
   test('should support lineNumbers and wrapCode meta attributes', async ({
     page,
   }) => {

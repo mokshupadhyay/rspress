@@ -9,6 +9,7 @@ import {
 import type { RehypeShikiOptions } from '@shikijs/rehype';
 import rehypeShiki from '@shikijs/rehype';
 import { createCssVariablesTheme } from 'shiki';
+import { transformerAddFilename } from './transformers/add-filename';
 
 const cssVariablesTheme = createCssVariablesTheme({
   name: 'css-variables',
@@ -27,6 +28,7 @@ function createRehypeShikiOptions(
 
   const newTransformers = [
     transformerAddTitle(),
+    transformerAddFilename(),
     transformerAddLang(),
     transformerAddLineNumbers({ defaultShowLineNumbers: showLineNumbers }),
     transformerAddWrapCode({ defaultWrapCode }),

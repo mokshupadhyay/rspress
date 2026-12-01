@@ -1,5 +1,5 @@
 ---
-description: Use Shiki for syntax highlighting with support for line highlighting, code titles, line numbers, word highlighting, diff display, and code folding.
+description: Use Shiki for syntax highlighting with support for filenames and file icons, code titles, line numbers, diffs, and code folding.
 ---
 
 import { Tabs, Tab } from '@rspress/core/theme';
@@ -45,6 +45,22 @@ const HelloCodeBlockTitle = props => {
   return <h1>Hello CodeBlock Title</h1>;
 };
 ```
+
+## Filename
+
+Use `filename` to show a filename or path above the code block. Rspress displays the path as written and picks an icon from the final filename. For example, `src/index.ts` gets a TypeScript icon. Unrecognized filenames get a generic file icon. Only the icons your code blocks use are included in the site build.
+
+````mdx
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+````
+
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+
+`filename` takes precedence over `title`. It is a label, not a file reference: to load code from disk, use `file` instead or combine the two attributes.
 
 ## File code block \{#file-code-block}
 

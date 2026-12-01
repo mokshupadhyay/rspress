@@ -20,6 +20,16 @@
   font-size: var(--rp-code-font-size);
   background-color: var(--rp-code-title-bg);
   border-bottom: var(--rp-code-block-border);
+  overflow-wrap: anywhere;
+}
+
+.rp-codeblock__title-icon {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  margin-inline-end: 0.375em;
+  vertical-align: -0.25em;
+  background: center / contain no-repeat;
 }
 
 .rp-codeblock__content {

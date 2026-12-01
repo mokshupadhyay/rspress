@@ -1,5 +1,5 @@
 ---
-description: 使用 Shiki 实现编译时代码高亮，支持行高亮、行号、代码换行、Diff、外部文件引用和 Twoslash 等丰富功能。
+description: 使用 Shiki 实现编译时代码高亮，支持文件名与文件图标、行高亮、行号、Diff、外部文件引用和 Twoslash。
 ---
 
 import { Tabs, Tab } from '@rspress/core/theme';
@@ -45,6 +45,22 @@ const HelloCodeBlockTitle = props => {
   return <h1>Hello CodeBlock Title</h1>;
 };
 ```
+
+## 文件名 \{#filename}
+
+使用 `filename` 可以在代码块上方显示文件名或路径。Rspress 原样显示路径，并根据最后一级文件名选择图标。例如，`src/index.ts` 显示 TypeScript 图标。无法识别的文件名使用通用文件图标。站点构建产物只包含代码块实际用到的图标。
+
+````mdx
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+````
+
+```ts filename="src/index.ts"
+export const greeting = 'Hello';
+```
+
+`filename` 优先于 `title`，只用于展示，不会读取文件。要从磁盘引入代码，请使用 `file`，也可以把它和 `filename` 一起使用。
 
 ## 文件代码块 \{#file-code-block}
 

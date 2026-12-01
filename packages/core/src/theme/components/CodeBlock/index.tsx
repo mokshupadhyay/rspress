@@ -13,6 +13,7 @@ const DEFAULT_FOLD_HEIGHT = 300;
 
 export type CodeBlockProps = {
   title?: string;
+  titleIcon?: string;
   lang?: string;
   /**
    * @default false
@@ -73,6 +74,7 @@ export type CodeBlockProps = {
 export function CodeBlock({
   containerElementClassName,
   title,
+  titleIcon,
   lang = 'txt',
   wrapCode: wrapCodeProp = false,
   lineNumbers: lineNumbersProp = false,
@@ -134,7 +136,18 @@ export function CodeBlock({
       )}
       ref={codeBlockRef}
     >
-      {title && <div className="rp-codeblock__title">{title}</div>}
+      {title && (
+        <div className="rp-codeblock__title">
+          {titleIcon && (
+            <span
+              className="rp-codeblock__title-icon"
+              aria-hidden="true"
+              style={{ backgroundImage: `url(${JSON.stringify(titleIcon)})` }}
+            />
+          )}
+          {title}
+        </div>
+      )}
       <div
         className={clsx(
           'rp-codeblock__content',

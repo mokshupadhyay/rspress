@@ -5,6 +5,7 @@ export type ShikiPreProps = CodeBlockProps &
 
 export function ShikiPre({
   title,
+  titleIcon,
   lang,
   wrapCode,
   lineNumbers,
@@ -17,6 +18,7 @@ export function ShikiPre({
   return (
     <CodeBlock
       title={title}
+      titleIcon={titleIcon}
       lang={lang}
       wrapCode={wrapCode}
       lineNumbers={lineNumbers}
