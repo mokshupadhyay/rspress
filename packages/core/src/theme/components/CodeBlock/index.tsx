@@ -50,21 +50,41 @@ function renderTitleIconItem(icon: CodeBlockTitleIconItem, className: string) {
   );
 }
 
+const normalizedCodeBlockIconsCache = new WeakMap<
+  Record<string, CodeBlockTitleIcon>,
+  Map<string, CodeBlockTitleIcon> | null
+>();
+
+function getNormalizedCodeBlockIcons(
+  customIcons: Record<string, CodeBlockTitleIcon> | undefined,
+): Map<string, CodeBlockTitleIcon> | null {
+  if (!customIcons) {
+    return null;
+  }
+  const cached = normalizedCodeBlockIconsCache.get(customIcons);
+  if (cached !== undefined) {
+    return cached;
+  }
+  let normalizedMap: Map<string, CodeBlockTitleIcon> | null = null;
+  for (const key in customIcons) {
+    if (Object.hasOwn(customIcons, key)) {
+      if (!normalizedMap) {
+        normalizedMap = new Map<string, CodeBlockTitleIcon>();
+      }
+      normalizedMap.set(key.toLowerCase(), customIcons[key]);
+    }
+  }
+  normalizedCodeBlockIconsCache.set(customIcons, normalizedMap);
+  return normalizedMap;
+}
+
 function resolveCustomCodeBlockIcon(
   filename: string,
   customIcons: Record<string, CodeBlockTitleIcon> | undefined,
 ): CodeBlockTitleIcon | undefined {
-  if (!customIcons) {
+  const normalizedMap = getNormalizedCodeBlockIcons(customIcons);
+  if (!normalizedMap) {
     return undefined;
-  }
-  const entries = Object.entries(customIcons);
-  if (entries.length === 0) {
-    return undefined;
-  }
-
-  const normalizedMap = new Map<string, CodeBlockTitleIcon>();
-  for (const [key, value] of entries) {
-    normalizedMap.set(key.toLowerCase(), value);
   }
 
   const normalizedPath = filename.trim().toLowerCase();

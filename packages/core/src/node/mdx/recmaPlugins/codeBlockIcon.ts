@@ -30,6 +30,19 @@ interface EstreeObjectExpression {
   properties: Array<EstreeProperty | { type: string }>;
 }
 
+interface EstreeMemberExpression {
+  type: 'MemberExpression';
+  computed?: boolean;
+  object?: EstreeIdentifier | { type: string };
+  property?: EstreeIdentifier | { type: string };
+}
+
+interface EstreeCallExpression {
+  type: 'CallExpression';
+  callee?: EstreeIdentifier | { type: string };
+  arguments?: unknown[];
+}
+
 interface EstreeImportSpecifier {
   type: 'ImportSpecifier';
   imported: EstreeIdentifier;
@@ -71,6 +84,25 @@ function getPropertyKeyName(prop: EstreeProperty): string | undefined {
   return undefined;
 }
 
+function getComponentsTagName(node: unknown): string | undefined {
+  if (!node || typeof node !== 'object') {
+    return undefined;
+  }
+  const member = node as EstreeMemberExpression;
+  if (
+    member.type === 'MemberExpression' &&
+    !member.computed &&
+    member.object?.type === 'Identifier' &&
+    'name' in member.object &&
+    member.object.name === '_components' &&
+    member.property?.type === 'Identifier' &&
+    'name' in member.property
+  ) {
+    return member.property.name;
+  }
+  return undefined;
+}
+
 function createIdentifierProp(key: string, localName: string): EstreeProperty {
   return {
     type: 'Property',
@@ -91,24 +123,61 @@ function createIdentifierProp(key: string, localName: string): EstreeProperty {
 
 function walkEstree(
   node: unknown,
-  onObject: (obj: EstreeObjectExpression) => void,
+  onPreProps: (obj: EstreeObjectExpression) => void,
 ) {
   if (!node || typeof node !== 'object') {
     return;
   }
   if (Array.isArray(node)) {
-    for (const item of node) {
-      walkEstree(item, onObject);
+    for (let i = 0; i < node.length; i++) {
+      walkEstree(node[i], onPreProps);
     }
     return;
   }
+
   const record = node as Record<string, unknown>;
-  if (record.type === 'ObjectExpression') {
-    onObject(node as EstreeObjectExpression);
+  const type = record.type;
+
+  // Prune subtrees that can never contain another <pre> code block.
+  if (type === 'CallExpression') {
+    const call = node as EstreeCallExpression;
+    const args = call.arguments;
+    if (args && args.length >= 2) {
+      const tagName = getComponentsTagName(args[0]);
+      if (tagName === 'pre') {
+        const propsArg = args[1] as { type?: string } | undefined;
+        if (propsArg?.type === 'ObjectExpression') {
+          onPreProps(propsArg as EstreeObjectExpression);
+        }
+        // Shiki <pre> children are <code> + thousands of token <span> nodes; skip descending.
+        return;
+      }
+      if (tagName === 'code') {
+        return;
+      }
+    }
+  } else if (
+    type === 'Literal' ||
+    type === 'Identifier' ||
+    type === 'ImportDeclaration'
+  ) {
+    return;
   }
-  for (const value of Object.values(record)) {
+
+  for (const key in record) {
+    if (
+      key === 'type' ||
+      key === 'loc' ||
+      key === 'position' ||
+      key === 'start' ||
+      key === 'end' ||
+      key === 'data'
+    ) {
+      continue;
+    }
+    const value = record[key];
     if (value && typeof value === 'object') {
-      walkEstree(value, onObject);
+      walkEstree(value, onPreProps);
     }
   }
 }
